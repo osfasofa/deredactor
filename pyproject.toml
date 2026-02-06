@@ -1,0 +1,25 @@
+[project]
+name = "deredactor"
+version = "0.1.0"
+description = "Forensic tool to reverse redactions in rasterized images via pixel-width matching"
+requires-python = ">=3.9"
+dependencies = [
+    "opencv-python-headless>=4.8.0",
+    "Pillow>=10.0.0",
+    "pytesseract>=0.3.10",
+    "numpy>=1.24.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "slow: marks tests that take >5s (e.g. large dictionary matching)",
+    "real: marks tests that require real-world test images in tests/fixtures/real/",
+]

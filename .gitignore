@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment / secrets
+.env
+.env.*
+
+# Claude Code
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Generated images (keep test fixtures in tests/)
+*_annotated.png
+
+# Data downloads (large files, auto-downloaded on first run)
+data/dictionaries/
+
+# Node (for future frontend)
+node_modules/
