@@ -6,12 +6,21 @@ Deredactor is a forensic document analysis tool that reverses redactions in rast
 
 **Core insight:** In a proportional-width font, only a finite set of words render to a specific pixel width at a given font size. Measure the bar, render the dictionary, find the matches.
 
-## Current State: Phase 1.5 (Python)
+## Current State: Phase 2 (Python, refactored)
 
-One monolith + test suite:
-- `deredactor.py` — ~1000-line pipeline: detect bars → OCR → calibrate font → estimate padding → match candidates (brute-force + algebraic) → annotated output
+Package at `src/deredactor/` with clean module boundaries:
+- `src/deredactor/models.py` — RedactionBar, Candidate, TextBlock dataclasses
+- `src/deredactor/detection.py` — Bar detection, OCR, line clustering, context extraction
+- `src/deredactor/fonts.py` — Font loading, width measurement, calibration
+- `src/deredactor/padding.py` — Bar padding estimation
+- `src/deredactor/matching.py` — Brute-force, padding-aware, algebraic full-name matching
+- `src/deredactor/dictionaries.py` — Dictionary downloaders & loaders (Census, SSA)
+- `src/deredactor/visualization.py` — Annotated image output
+- `src/deredactor/pipeline.py` — Orchestrates the full pipeline
+- `src/deredactor/cli.py` — CLI entry point + download-dicts command
+- `src/deredactor/__init__.py` — Re-exports all 22 public names for backward compat
 - `generate_test_image.py` — Original test image generator
-- `tests/` — 7 test files, ~50 tests (48 non-slow + 3 slow)
+- `tests/` — 8 test files, 51 tests (45 non-slow + 6 slow)
 
 ### What Works
 - Bar detection via threshold + contour filtering (clean digital bars)
@@ -54,21 +63,24 @@ One monolith + test suite:
 
 macOS font locations: `/Library/Fonts/`, `/System/Library/Fonts/`, `~/Library/Fonts/`
 
-## Architecture — Target Structure
+## Architecture — Current Structure
 
 ```
 deredactor/
-├── src/
-│   ├── cli.py              # CLI entry point
+├── src/deredactor/
+│   ├── __init__.py          # Re-exports all 22 public names
+│   ├── __main__.py          # python -m deredactor support
+│   ├── models.py            # RedactionBar, Candidate, TextBlock
+│   ├── detection.py         # Bar detection, OCR, line clustering, context
+│   ├── fonts.py             # Font loading, width, calibration
+│   ├── padding.py           # Padding estimation
+│   ├── matching.py          # Brute-force, padding-aware, algebraic matching
+│   ├── dictionaries.py      # Dictionary downloaders & loaders
+│   ├── visualization.py     # Image annotation
 │   ├── pipeline.py          # Orchestrates stages
-│   ├── detection/           # Bar detection + OCR
-│   ├── fonts/               # Font ID, calibration, metrics
-│   ├── matching/            # Brute-force, padding, ranking
-│   ├── dictionaries/        # Dictionary loaders (Census, SSA)
-│   ├── visualization/       # Image annotation
-│   └── models.py            # Dataclasses
+│   └── cli.py               # CLI entry point + download-dicts
 ├── data/
-│   ├── dictionaries/        # Downloaded name lists
+│   ├── dictionaries/        # Downloaded name lists (gitignored)
 │   └── fonts/               # Common document fonts
 ├── tests/
 ├── documents/               # Project docs, plans, tasks
